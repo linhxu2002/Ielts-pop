@@ -1,22 +1,18 @@
-// "Mochi" the cat. mood: hi | happy | cheer | sad | think
+// "Twinkle" the star. mood: hi | happy | cheer | sad | think   (original character)
+const star = (cx, cy, R, r) => Array.from({ length: 10 }, (_, i) => { const a = (-90 + i * 36) * Math.PI / 180, d = i % 2 ? r : R; return `${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
 export function mascot(mood = 'hi', size = 96) {
-  const eyes = {
-    hi: '<circle cx="38" cy="52" r="5" fill="#4A3F55"/><circle cx="62" cy="52" r="5" fill="#4A3F55"/><circle cx="39.5" cy="50" r="1.6" fill="#fff"/><circle cx="63.5" cy="50" r="1.6" fill="#fff"/>',
-    happy: '<path d="M32 54 Q38 45 44 54" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 54 Q62 45 68 54" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    cheer: '<path d="M32 54 Q38 45 44 54" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 54 Q62 45 68 54" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/>',
-    sad: '<path d="M32 50 Q38 57 44 50" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 50 Q62 57 68 50" stroke="#4A3F55" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="60" rx="2.5" ry="4" fill="#8CC8FF"/>',
-    think: '<circle cx="38" cy="52" r="5" fill="#4A3F55"/><circle cx="62" cy="52" r="5" fill="#4A3F55"/><circle cx="40" cy="50" r="1.6" fill="#fff"/><circle cx="64" cy="50" r="1.6" fill="#fff"/>'
-  }[mood] || '';
-  const mouth = { sad: '<path d="M44 68 Q50 63 56 68" stroke="#4A3F55" stroke-width="3" fill="none" stroke-linecap="round"/>',
-    cheer: '<path d="M42 63 Q50 76 58 63 Z" fill="#E96A8D" stroke="#4A3F55" stroke-width="2.5" stroke-linejoin="round"/>' }[mood]
-    || '<path d="M44 64 Q47 69 50 64 Q53 69 56 64" stroke="#4A3F55" stroke-width="3" fill="none" stroke-linecap="round"/>';
-  const extra = mood === 'cheer' ? '<text x="8" y="22" font-size="16">✨</text><text x="78" y="22" font-size="16">⭐</text>' : mood === 'think' ? '<text x="74" y="20" font-size="18">💭</text>' : '';
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Mochi">
-<path d="M18 40 L22 12 L42 28 Z" fill="#FFC999" stroke="#4A3F55" stroke-width="3" stroke-linejoin="round"/><path d="M82 40 L78 12 L58 28 Z" fill="#FFC999" stroke="#4A3F55" stroke-width="3" stroke-linejoin="round"/>
-<path d="M24 32 L25 20 L34 27 Z" fill="#FF8FAB"/><path d="M76 32 L75 20 L66 27 Z" fill="#FF8FAB"/>
-<ellipse cx="50" cy="58" rx="40" ry="34" fill="#FFD9B3" stroke="#4A3F55" stroke-width="3"/>
-<ellipse cx="50" cy="70" rx="20" ry="14" fill="#FFF3E4"/>
-${eyes}<ellipse cx="27" cy="63" rx="6" ry="4" fill="#FF8FAB" opacity=".55"/><ellipse cx="73" cy="63" rx="6" ry="4" fill="#FF8FAB" opacity=".55"/>
-<path d="M47 60 L53 60 L50 64 Z" fill="#E96A8D"/>${mouth}
-<path d="M10 56 L24 58 M10 66 L24 64 M90 56 L76 58 M90 66 L76 64" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
+  const dot = (x, big) => `<ellipse cx="${x}" cy="56" rx="4.6" ry="5.4" fill="#383266"/><circle cx="${x + 1.5}" cy="54" r="1.6" fill="#fff"/>`;
+  const arc = x => `<path d="M${x - 6} 57 Q${x} 48 ${x + 6} 57" stroke="#383266" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const eyes = { hi: dot(39) + dot(61), think: dot(39) + dot(61), happy: arc(39) + arc(61), cheer: arc(39) + arc(61),
+    sad: '<path d="M33 54 Q39 61 45 54" stroke="#383266" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M55 54 Q61 61 67 54" stroke="#383266" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="64" rx="2.4" ry="4" fill="#8CC8FF"/>' }[mood] || '';
+  const mouth = { sad: '<path d="M44 71 Q50 66 56 71" stroke="#383266" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    cheer: '<path d="M42 66 Q50 79 58 66 Z" fill="#EE86B2" stroke="#383266" stroke-width="2.5" stroke-linejoin="round"/>' }[mood]
+    || '<path d="M44 67 Q50 74 56 67" stroke="#383266" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const extra = mood === 'cheer' ? '<path d="M10 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M88 16 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#FFB3D1"/>'
+    : mood === 'think' ? '<text x="76" y="18" font-size="17">💭</text>' : '<path d="M12 24 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4z" fill="#C3A6FF" opacity=".9"/>';
+  return `<svg class="mascot" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="Twinkle">
+<polygon points="${star(50, 54, 45, 29)}" fill="#FFD84D" stroke="#FFD84D" stroke-width="9" stroke-linejoin="round"/>
+<polygon points="${star(50, 54, 45, 29)}" fill="#FFE677" stroke="#383266" stroke-width="3" stroke-linejoin="round" transform="translate(0 0)"/>
+<ellipse cx="34" cy="66" rx="6" ry="4" fill="#FF9CC4" opacity=".6"/><ellipse cx="66" cy="66" rx="6" ry="4" fill="#FF9CC4" opacity=".6"/>
+${eyes}${mouth}${extra}</svg>`;
 }

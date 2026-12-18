@@ -1,2 +1,2 @@
-{"name":"IELTS Pop","short_name":"IELTS Pop","description":"Luyện IELTS vừa chơi vừa học","start_url":".","scope":".","display":"standalone","orientation":"any","background_color":"#FFF6EA","theme_color":"#FFF6EA","lang":"vi",
+{"name":"IELTS Twinkle","short_name":"Twinkle","description":"Luyện IELTS vừa chơi vừa học","start_url":".","scope":".","display":"standalone","orientation":"any","background_color":"#F2EFFF","theme_color":"#F2EFFF","lang":"vi",
 "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

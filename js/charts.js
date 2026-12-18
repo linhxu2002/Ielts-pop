@@ -1,5 +1,5 @@
 import { esc } from './util.js';
-const COL = ['#FF8FAB', '#8CC8FF', '#7FDDBF', '#FFD966', '#C3A6FF', '#FFB88C'];
+const COL = ['#8F7CF5', '#FFB3D1', '#7FDDBF', '#FFD84D', '#8CC8FF', '#FFB88C'];
 const W = 520, H = 300, L = 48, R = 14, T = 16, B = 52;
 
 function legend(names) {

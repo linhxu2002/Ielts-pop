@@ -1,5 +1,5 @@
 import { $, $$, esc, shuffle, pick, toast, confetti, blip, say } from './util.js';
-import { state, save, vocabList, dueWords, saveWord, delWord, grade, addXp } from './store.js';
+import { state, save, vocabList, dueWords, saveWord, delWord, grade, addXp, logAct } from './store.js';
 import { mascot } from './mascot.js';
 
 const STARTER = [
@@ -58,7 +58,7 @@ function review(box) {
   const queue = dueWords().slice(0, 20); let i = 0, ok = 0, flipped = false;
   const show = () => {
     if (!queue.length) { box.innerHTML = `<div class="card center">${mascot('happy', 100)}<h2>Không có từ nào cần ôn!</h2><p>Quay lại sau nhé, hoặc lưu thêm từ mới khi làm bài ✨</p></div>`; return; }
-    if (i >= queue.length) { addXp(10); confetti(40); blip(true, state.sound); box.innerHTML = `<div class="card center tint-sun">${mascot('cheer', 100)}<h2>Xong ${queue.length} thẻ!</h2><p>Nhớ ${ok}/${queue.length} từ · +10 XP 🎉</p><a class="btn" href="#/vocab/game">🎮 Chơi game</a></div>`; return; }
+    if (i >= queue.length) { addXp(10); logAct('review', { n: queue.length, ok }); confetti(40); blip(true, state.sound); box.innerHTML = `<div class="card center tint-sun">${mascot('cheer', 100)}<h2>Xong ${queue.length} thẻ!</h2><p>Nhớ ${ok}/${queue.length} từ · +10 XP 🎉</p><a class="btn" href="#/vocab/game">🎮 Chơi game</a></div>`; return; }
     const v = queue[i]; flipped = false;
     box.innerHTML = `<div class="small muted center">Thẻ ${i + 1}/${queue.length}</div><div class="bar"><i style="width:${i / queue.length * 100}%"></i></div>
       <div class="flash gap" id="fl"><div><div class="wd">${esc(v.w)}</div><div class="ph">${esc(v.ph)}</div><button class="btn sm ghost gap" id="fs">🔊</button><p class="muted gap">Chạm để lật thẻ</p></div></div>
@@ -77,7 +77,7 @@ function game(box) {
   if (pool.length < 4) { box.innerHTML = `<div class="card center">${mascot('think', 90)}<p>Cần ít nhất <b>4 từ có nghĩa</b> để chơi (hiện có ${pool.length}).</p><a class="btn sun" href="#/vocab">🎁 Thêm từ khởi động</a></div>`; return; }
   const rounds = shuffle(pool).slice(0, 8); let r = 0, score = 0;
   const next = () => {
-    if (r >= rounds.length) { addXp(score * 3); if (score >= 6) confetti(); blip(score >= 5, state.sound); box.innerHTML = `<div class="card center tint-sun">${mascot(score >= 6 ? 'cheer' : score >= 4 ? 'happy' : 'sad', 100)}<h2>${score}/${rounds.length} đúng!</h2><p>+${score * 3} XP</p><button class="btn" id="again">🔁 Chơi lại</button></div>`; $('#again').onclick = () => game(box); return; }
+    if (r >= rounds.length) { addXp(score * 3); logAct('game', { score, of: rounds.length }); if (score >= 6) confetti(); blip(score >= 5, state.sound); box.innerHTML = `<div class="card center tint-sun">${mascot(score >= 6 ? 'cheer' : score >= 4 ? 'happy' : 'sad', 100)}<h2>${score}/${rounds.length} đúng!</h2><p>+${score * 3} XP</p><button class="btn" id="again">🔁 Chơi lại</button></div>`; $('#again').onclick = () => game(box); return; }
     const v = rounds[r], toWord = r % 2 === 1;
     const opts = shuffle([v, ...shuffle(pool.filter(x => x.w !== v.w)).slice(0, 3)]);
     box.innerHTML = `<div class="small muted center">Câu ${r + 1}/${rounds.length} · ⭐ ${score}</div><div class="bar"><i style="width:${r / rounds.length * 100}%"></i></div>

@@ -1,5 +1,5 @@
 import { $, $$, esc, rich, wrapWords, fmt, toast, confetti, blip, say, stopSay } from './util.js';
-import { state, save, addXp, hasWord } from './store.js';
+import { state, save, addXp, hasWord, logAct } from './store.js';
 import { aiReady, ask, speakingPrompt, md, SYS } from './ai.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -67,7 +67,7 @@ export function renderSpeaking(el, id, DATA) {
     const req = () => speakingPrompt(q, $('#tr').value);
     $('#cp').onclick = async () => { if (!$('#tr').value.trim()) { toast('Hãy nhập bản chữ câu trả lời trước'); return; } try { await navigator.clipboard.writeText(req()); toast('Đã copy! Dán vào ChatGPT/Gemini 📋'); } catch (e) { $('#aiOut').innerHTML = `<textarea class="write" style="min-height:140px" readonly>${esc(req())}</textarea>`; } };
     if ($('#aiBtn')) $('#aiBtn').onclick = async () => { if (!$('#tr').value.trim()) { toast('Hãy nhập bản chữ câu trả lời trước'); return; } $('#aiBtn').disabled = true; $('#aiOut').textContent = '⏳ AI đang nghe…'; try { $('#aiOut').innerHTML = md(await ask(req(), SYS)); addXp(5); } catch (e) { $('#aiOut').innerHTML = '<p>😿 ' + esc(e.message) + '</p>'; } $('#aiBtn').disabled = false; };
-    $('#fin').onclick = () => { if (prog.done[part]) return; prog.done[part] = true; save(); addXp(20); confetti(30); blip(true, state.sound); $('#fin').textContent = '✓ Đã hoàn thành'; };
+    $('#fin').onclick = () => { if (prog.done[part]) return; prog.done[part] = true; save(); addXp(20); logAct('speaking', { id, part }); confetti(30); blip(true, state.sound); $('#fin').textContent = '✓ Đã hoàn thành'; };
   }
   draw();
   return cleanup;
