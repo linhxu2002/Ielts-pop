@@ -1,0 +1,151 @@
+// Reading & Listening test runner with auto-grading and per-question explanations.
+import { $, $$, esc, rich, wrapWords, fmt, toast, confetti, blip, say, stopSay, gradeItem, band, weight } from './util.js';
+import { state, save, addXp, hasWord, saveResult } from './store.js';
+import { mascot } from './mascot.js';
+import { aiReady, ask, explainPrompt, translate, md } from './ai.js';
+
+const saved = k => hasWord(k);
+const W = t => wrapWords(esc(t), saved);
+
+export function renderTest(el, kind, id, DATA, only) {
+  const pool = kind === 'listening' ? DATA.listening : [...DATA.reading.ac, ...DATA.reading.gt];
+  const test = pool.find(t => t.id === id);
+  if (!test) { el.innerHTML = '<div class="card">Không tìm thấy đề này 🙈</div>'; return; }
+  const table = kind === 'listening' ? 'listening' : id.startsWith('RGT') ? 'gt' : 'ac';
+  const ans = state.drafts[id] = state.drafts[id] || {};
+  const solo = only ? Math.max(0, Math.min(test.parts.length, +only) - 1) : -1;
+  let tmMin = kind === 'reading' ? (solo >= 0 ? 20 : 60) : (solo >= 0 ? 10 : 30);
+  let submitted = false, partIdx = solo >= 0 ? solo : 0, tmLeft = tmMin * 60, tmId = null, result = null;
+  const aiExpl = {};
+  const items = test.parts.flatMap(p => p.groups.flatMap(g => g.items));
+  const scope = solo >= 0 ? test.parts[solo].groups.flatMap(g => g.items) : items;
+  const maxPts = scope.reduce((a, i) => a + weight(i), 0), isBlank = i => !ans[i.id] || (Array.isArray(ans[i.id]) && !ans[i.id].length);
+  const cleanup = () => { clearInterval(tmId); tok++; stopSay(); };
+
+  // ---- audio ----
+  let tok = 0, line = 0, playing = false, speed = 1;
+  const spkIdx = {};
+  function audioPlay(from = line) {
+    stopSay(); const my = ++tok; playing = true; line = from; step(my); audioUI();
+  }
+  function audioStop(reset) { tok++; stopSay(); playing = false; if (reset) line = 0; audioUI(); }
+  function step(my) {
+    if (my !== tok) return;
+    const part = test.parts[partIdx];
+    if (line >= part.script.length) { playing = false; line = 0; audioUI(); return; }
+    const [spk, text] = part.script[line]; const g = part.speakers[spk] || 'f';
+    if (!(spk in spkIdx)) spkIdx[spk] = Object.keys(spkIdx).filter(k => (part.speakers[k] || 'f') === g).length;
+    const i = spkIdx[spk];
+    const ok = say(text, { g, rate: .92 * speed, pitch: g === 'f' ? 1.08 + .07 * i : .92 - .07 * i, idx: i, onend: () => { if (my !== tok) return; line++; setTimeout(() => step(my), 350); } });
+    if (!ok) { playing = false; toast('Trình duyệt này không đọc được audio 😿'); }
+    audioUI();
+  }
+  function audioUI() {
+    const b = $('#aPlay'); if (!b) return; const n = test.parts[partIdx].script.length;
+    b.textContent = playing ? '⏸ Tạm dừng' : (line > 0 ? '▶ Nghe tiếp' : '▶ Phát audio');
+    $('#aInfo').textContent = playing || line > 0 ? `Đang ở câu thoại ${Math.min(line + 1, n)}/${n}` : `${n} câu thoại`;
+  }
+
+  // ---- render ----
+  function qHTML(it, g) {
+    const v = ans[it.id], rv = submitted ? gradeItem(it, v) : null;
+    const cls = submitted ? (rv.ok ? 'ok' : 'no') : '';
+    let input = '';
+    const dis = submitted ? 'disabled' : '';
+    if (it.kind === 'tfng' || it.kind === 'ynng') {
+      const o = it.kind === 'tfng' ? ['TRUE', 'FALSE', 'NOT GIVEN'] : ['YES', 'NO', 'NOT GIVEN'];
+      input = `<div class="pills">${o.map(x => `<button class="pill${v === x ? ' on' : ''}${submitted && it.ans.includes(x) ? ' right' : ''}" data-q="${it.id}" data-v="${x}" ${dis}>${x}</button>`).join('')}</div>`;
+    } else if (it.kind === 'mcq' || it.kind === 'multi2') {
+      const cur = Array.isArray(v) ? v : v ? [v] : [];
+      input = `<div class="opts">${it.opts.map(([k, t]) => `<button class="opt${cur.includes(k) ? ' on' : ''}${submitted && it.ans.includes(k) ? ' right' : ''}" data-q="${it.id}" data-v="${k}" data-multi="${it.kind === 'multi2'}" ${dis}><b>${k}</b>${esc(t)}</button>`).join('')}</div>${it.kind === 'multi2' ? '<div class="small muted">Chọn 2 đáp án</div>' : ''}`;
+    } else if (it.kind === 'match') {
+      input = `<select class="match-in" data-q="${it.id}" ${dis}><option value="">— chọn —</option>${g.options.map(([k, t]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(k)}. ${esc(t)}</option>`).join('')}</select>`;
+    } else if (it.kind === 'gap') {
+      input = `<input class="gap-in" data-q="${it.id}" value="${esc(v || '')}" placeholder="Gõ đáp án…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" ${dis}>`;
+    }
+    const shown = it.kind === 'multi2' ? Array.isArray(v) ? v.join(', ') : '—' : (v || '—');
+    const correct = it.ans.join(it.kind === 'multi2' ? ' + ' : ' / ');
+    const rev = submitted ? `<div class="ans-line">${rv.ok ? '✅ Chính xác!' : `❌ Bạn chọn: <u>${esc(shown)}</u> · Đáp án: <b>${esc(correct)}</b>`}${it.kind === 'multi2' ? ` (${rv.pts}/2 điểm)` : ''}</div>
+      <div class="expl" data-ctx data-src="${esc(kind + ' ' + id)}">💡 ${W(it.expl)}</div>
+      <div class="row gap"><button class="btn sm ghost" data-tr="${it.id}">🇻🇳 Dịch giải thích</button>${aiReady() ? `<button class="btn sm lav" data-ai="${it.id}">🤖 Giải thích kỹ</button>` : ''}</div><div id="vi-${it.id}">${aiExpl[it.id] ? `<div class="expl vi md">${aiExpl[it.id]}</div>` : ''}</div>` : '';
+    return `<div class="q ${cls}" id="q-${it.id}"><div class="qtext"><span class="qn">${it.n}</span><div data-ctx data-src="${esc(kind + ' ' + id)}">${W(it.q)}</div></div>${input}${rev}</div>`;
+  }
+  function draw() {
+    const part = test.parts[partIdx];
+    const answered = scope.filter(i => !isBlank(i)).length;
+    const total = scope.length;
+    el.innerHTML = `
+    <div class="row"><h1 class="grow">${kind === 'listening' ? '🎧' : '📖'} ${esc(test.title)}${id.startsWith('RGT') ? ' · General' : id.startsWith('RAC') ? ' · Academic' : ''}${solo >= 0 ? ' · Part ' + (solo + 1) : ''}</h1></div>
+    ${submitted ? '' : `<div class="row"><span class="chip timer" id="tm">⏱ ${fmt(tmLeft)}</span><label class="small row" style="gap:6px">Thời gian <input id="tmMin" type="number" inputmode="numeric" min="1" max="180" value="${tmMin}" ${tmId ? 'disabled' : ''} style="width:68px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;font-size:16px;background:#fff"> phút</label><button class="btn sm ghost" id="tmBtn">${tmId ? 'Dừng' : '▶ Bắt đầu tính giờ'}</button></div>`}
+    <div id="sum"></div>
+    <div class="row">${solo >= 0 ? `<a class="btn sm ghost" href="#/${kind}/${id}">📚 Làm cả đề</a>` : `<div class="seg" id="parts">${test.parts.map((p, i) => `<button data-p="${i}" class="${i === partIdx ? 'on' : ''}">Part ${i + 1}</button>`).join('')}</div>`}
+      <span class="chip" id="ansCnt">✍️ ${answered}/${total}</span></div>
+    ${kind === 'listening' ? `<div class="card tint-pink gap"><div class="row"><b class="grow">${esc(part.title)}</b></div><div class="small muted">${esc(part.context || '')}</div>
+      <div class="audio gap"><button class="btn" id="aPlay">▶ Phát audio</button><button class="btn ghost sm" id="aRe">⏮ Từ đầu</button>
+      <div class="seg">${[.8, 1, 1.2].map(s => `<button data-sp="${s}" class="${s === speed ? 'on' : ''}">${s}x</button>`).join('')}</div><span class="small muted" id="aInfo"></span></div>
+      <div class="small muted gap">Mẹo: ở bài thi thật bạn chỉ nghe 1 lần — thử thách bản thân bằng cách không bấm nghe lại 😉. Không nghe thấy tiếng? Kiểm tra âm lượng và nút im lặng.</div></div>` : ''}
+    <div class="seg only-narrow gap ${kind === 'listening' && !submitted ? 'hide' : ''}" id="view"><button data-v="p" class="on">${kind === 'listening' ? '📜 Script' : '📄 Bài đọc'}</button><button data-v="q">❓ Câu hỏi</button></div>
+    <div class="split ${kind === 'listening' && !submitted ? '' : 'two'} view-${kind === 'listening' ? 'q' : 'p'} gap" id="body">
+      ${kind === 'listening' && !submitted ? '' : `<div class="card pane-p ${kind === 'reading' ? 'passage' : 'script'}">${kind === 'reading' ? passageHTML(part) : scriptHTML(part)}</div>`}
+      <div class="card pane-q" id="qs">${part.groups.map(g => `<div class="qgroup"><div class="instr">${esc(g.instr)}</div>${g.options && g.items[0].kind === 'match' ? `<div class="expl small"><b>Lựa chọn:</b><br>${g.options.map(([k, t]) => `<b>${esc(k)}</b> ${esc(t)}`).join('<br>')}</div>` : ''}${g.items.map(it => qHTML(it, g)).join('')}</div>`).join('')}</div>
+    </div>
+    <div class="row gap">${solo < 0 && partIdx > 0 ? '<button class="btn ghost" id="prev">← Part trước</button>' : ''}<span class="grow"></span>
+      ${solo < 0 && partIdx < test.parts.length - 1 ? '<button class="btn sky" id="next">Part tiếp →</button>' : ''}
+      ${submitted ? '<button class="btn sun" id="redo">🔁 Làm lại đề</button>' : '<button class="btn mint" id="submit">✅ Nộp bài</button>'}</div>`;
+    if (submitted) summary();
+    wire(); if (kind === 'listening') audioUI();
+    if (submitted) { /* keep scroll */ }
+  }
+  const passageHTML = part => { const p = part.passage; return `<h2>${esc(p.title)}</h2>${p.sub ? `<p class="muted">${esc(p.sub)}</p>` : ''}${p.paras.map(([l, t]) => `<p data-ctx data-src="Reading ${esc(id)}">${l ? `<span class="lbl">${esc(l)}</span>` : ''}${W(t)}</p>`).join('')}`; };
+  const scriptHTML = part => `<h2>📜 Script</h2>${part.script.map(([s, t]) => `<p data-ctx data-src="Listening ${esc(id)}"><b>${esc(s)}:</b> ${W(t)}</p>`).join('')}`;
+
+  function summary() {
+    const r = result, pct = Math.round(r.score / r.total * 100), mood = pct >= 70 ? 'cheer' : pct >= 45 ? 'happy' : 'sad';
+    $('#sum').innerHTML = `<div class="card tint-sun score"><div class="row" style="justify-content:center">${mascot(mood, 84)}<div><div class="big">${r.score}/${r.total}</div><div class="stars">${pct >= 85 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐'}</div></div></div>
+      <div>${r.band != null ? `<span class="chip">🎯 Band ước tính: <b>${r.band}</b></span>` : '<span class="chip">🎯 Làm riêng 1 Part nên chưa quy đổi band</span>'} <span class="chip xp">+${r.xp} XP</span></div>
+      ${r.band != null ? '<p class="muted small">Band chỉ mang tính tham khảo (bảng quy đổi chung, đề thật có thể lệch ±0.5).</p>' : ''}
+      <p>${pct >= 70 ? 'Quá đỉnh! Mochi tự hào về bạn 🎉' : pct >= 45 ? 'Khá rồi! Đọc phần giải thích để lên điểm nhé 💪' : 'Không sao đâu, sai là cách học nhanh nhất. Xem giải thích từng câu nào 🌱'}</p></div>`;
+  }
+  function wire() {
+    $$('#parts button').forEach(b => b.onclick = () => { audioStop(true); partIdx = +b.dataset.p; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $$('#view button').forEach(b => b.onclick = () => { $('#body').classList.remove('view-p', 'view-q'); $('#body').classList.add('view-' + b.dataset.v); $$('#view button').forEach(x => x.classList.toggle('on', x === b)); });
+    if ($('#view')) { const first = $('#view button'); if (kind === 'listening') $('#view button[data-v="q"]').click(); else first.click(); }
+    const nx = $('#next'), pv = $('#prev');
+    if (nx) nx.onclick = () => { audioStop(true); partIdx++; draw(); window.scrollTo({ top: 0 }); };
+    if (pv) pv.onclick = () => { audioStop(true); partIdx--; draw(); window.scrollTo({ top: 0 }); };
+    if ($('#submit')) $('#submit').onclick = submit;
+    if ($('#redo')) $('#redo').onclick = () => { if (!confirm('Xoá bài làm và làm lại từ đầu?')) return; scope.forEach(i => delete ans[i.id]); save(); submitted = false; result = null; partIdx = solo >= 0 ? solo : 0; tmLeft = tmMin * 60; draw(); window.scrollTo({ top: 0 }); };
+    if ($('#tmBtn')) $('#tmBtn').onclick = () => { if (tmId) { clearInterval(tmId); tmId = null; } else { if (tmLeft <= 0) tmLeft = tmMin * 60; tmId = setInterval(tick, 1000); } $('#tmBtn').textContent = tmId ? 'Dừng' : '▶ Tiếp tục'; $('#tmMin').disabled = !!tmId; };
+    if ($('#tmMin')) $('#tmMin').onchange = e => { tmMin = Math.max(1, Math.min(180, Math.round(+e.target.value) || tmMin)); e.target.value = tmMin; if (!tmId) { tmLeft = tmMin * 60; $('#tm').textContent = '⏱ ' + fmt(tmLeft); $('#tm').classList.remove('low'); } };
+    if ($('#aPlay')) { $('#aPlay').onclick = () => playing ? audioStop() : audioPlay(); $('#aRe').onclick = () => audioPlay(0); }
+    $$('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; $$('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); if (playing) audioPlay(); });
+    const qs = $('#qs');
+    qs.onclick = async e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.tr) { const it = items.find(i => i.id === t.dataset.tr); t.textContent = '⏳ Đang dịch…'; const vi = await translate(it.expl); t.textContent = '🇻🇳 Dịch giải thích'; $('#vi-' + it.id).innerHTML = `<div class="expl vi">${vi ? esc(vi) : 'Chưa dịch được (có thể đang offline hoặc hết hạn mức).'}</div>`; return; }
+      if (t.dataset.ai) { const it = items.find(i => i.id === t.dataset.ai); t.textContent = '⏳ AI đang nghĩ…'; try { const r = await ask(explainPrompt(it.q, it.ans.join(', '), it.expl)); aiExpl[it.id] = md(r); $('#vi-' + it.id).innerHTML = `<div class="expl vi md">${aiExpl[it.id]}</div>`; } catch (er) { toast(er.message); } t.textContent = '🤖 Giải thích kỹ'; return; }
+      if (submitted || !t.dataset.q) return;
+      const qid = t.dataset.q, v = t.dataset.v;
+      if (t.dataset.multi === 'true') { const cur = Array.isArray(ans[qid]) ? [...ans[qid]] : []; const i = cur.indexOf(v); if (i >= 0) cur.splice(i, 1); else if (cur.length < 2) cur.push(v); else { toast('Chỉ chọn tối đa 2 đáp án'); return; } ans[qid] = cur; }
+      else ans[qid] = ans[qid] === v ? '' : v;
+      const sel = [].concat(ans[qid]); $$(`[data-q="${qid}"]`, qs).forEach(b => b.classList.toggle('on', sel.includes(b.dataset.v)));
+      save(); counter();
+    };
+    qs.oninput = e => { const t = e.target; if (submitted || !t.dataset.q) return; ans[t.dataset.q] = t.value; save(); counter(); };
+    qs.onchange = qs.oninput;
+  }
+  function counter() { const n = scope.filter(i => !isBlank(i)).length; const c = $('#ansCnt'); if (c) c.textContent = `✍️ ${n}/${scope.length}`; }
+  function tick() { tmLeft--; const t = $('#tm'); if (t) { t.textContent = '⏱ ' + fmt(tmLeft); t.classList.toggle('low', tmLeft < Math.min(300, tmMin * 6)); } if (tmLeft === 0) { clearInterval(tmId); tmId = null; toast('⏰ Hết giờ! Nộp bài nhé'); blip(false, state.sound); } }
+  function submit() {
+    const blank = scope.filter(isBlank).length;
+    if (blank && !confirm(`Còn ${blank} câu chưa trả lời. Vẫn nộp bài?`)) return;
+    audioStop(true); clearInterval(tmId); tmId = null;
+    let score = 0; scope.forEach(i => { score += gradeItem(i, ans[i.id]).pts; });
+    const b = solo >= 0 ? null : band(table, score), xp = score * 3 + (solo >= 0 ? 10 : 30);
+    result = { score, total: maxPts, band: b, xp }; saveResult(solo >= 0 ? id + '#p' + (solo + 1) : id, { score, total: maxPts, band: b }); addXp(xp);
+    submitted = true; draw(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    blip(score >= maxPts / 2, state.sound); if (score >= maxPts * .7) confetti();
+  }
+  draw();
+  return cleanup;
+}
