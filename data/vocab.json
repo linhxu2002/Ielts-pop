@@ -1,0 +1,674 @@
+{
+"decks": [
+{
+"id": "edu",
+"emoji": "🎓",
+"name": "Giáo dục",
+"words": [
+{
+"w": "curriculum",
+"pos": "n",
+"vi": "chương trình giảng dạy",
+"ex": "The school is updating its curriculum to include more practical skills."
+},
+{
+"w": "tuition",
+"pos": "n",
+"vi": "học phí",
+"ex": "Many students struggle to pay tuition fees."
+},
+{
+"w": "scholarship",
+"pos": "n",
+"vi": "học bổng",
+"ex": "She won a scholarship to study abroad."
+},
+{
+"w": "enrol",
+"pos": "v",
+"vi": "đăng ký nhập học",
+"ex": "Parents must enrol their children before September."
+},
+{
+"w": "literacy",
+"pos": "n",
+"vi": "khả năng đọc viết",
+"ex": "The government aims to improve adult literacy."
+},
+{
+"w": "graduate",
+"pos": "v",
+"vi": "tốt nghiệp",
+"ex": "She plans to graduate from university next summer."
+},
+{
+"w": "compulsory",
+"pos": "adj",
+"vi": "bắt buộc",
+"ex": "Maths is a compulsory subject in most schools."
+},
+{
+"w": "vocational",
+"pos": "adj",
+"vi": "thuộc về dạy nghề",
+"ex": "Vocational training prepares students for specific jobs."
+},
+{
+"w": "dropout",
+"pos": "n",
+"vi": "người bỏ học giữa chừng",
+"ex": "The dropout rate fell after the reforms."
+},
+{
+"w": "peer",
+"pos": "n",
+"vi": "bạn đồng trang lứa",
+"ex": "Pupils often learn better when they work with a peer."
+}
+]
+},
+{
+"id": "env",
+"emoji": "🌳",
+"name": "Môi trường",
+"words": [
+{
+"w": "pollution",
+"pos": "n",
+"vi": "sự ô nhiễm",
+"ex": "Air pollution is a serious problem in big cities."
+},
+{
+"w": "emission",
+"pos": "n",
+"vi": "khí thải",
+"ex": "Factories must reduce their carbon emission levels."
+},
+{
+"w": "renewable",
+"pos": "adj",
+"vi": "có thể tái tạo",
+"ex": "Solar and wind are renewable sources of energy."
+},
+{
+"w": "deforestation",
+"pos": "n",
+"vi": "nạn phá rừng",
+"ex": "Deforestation destroys the habitat of many animals."
+},
+{
+"w": "biodiversity",
+"pos": "n",
+"vi": "đa dạng sinh học",
+"ex": "Coral reefs support an enormous amount of biodiversity."
+},
+{
+"w": "conserve",
+"pos": "v",
+"vi": "bảo tồn; tiết kiệm",
+"ex": "We should conserve water during the dry season."
+},
+{
+"w": "landfill",
+"pos": "n",
+"vi": "bãi chôn lấp rác",
+"ex": "Most household waste still ends up in a landfill."
+},
+{
+"w": "drought",
+"pos": "n",
+"vi": "hạn hán",
+"ex": "The long drought ruined the harvest."
+},
+{
+"w": "habitat",
+"pos": "n",
+"vi": "môi trường sống",
+"ex": "Pandas lose their natural habitat every year."
+},
+{
+"w": "sustainable",
+"pos": "adj",
+"vi": "bền vững",
+"ex": "Cities need more sustainable forms of transport."
+}
+]
+},
+{
+"id": "tech",
+"emoji": "💻",
+"name": "Công nghệ",
+"words": [
+{
+"w": "innovation",
+"pos": "n",
+"vi": "sự đổi mới, sáng tạo",
+"ex": "Innovation drives economic growth."
+},
+{
+"w": "automation",
+"pos": "n",
+"vi": "sự tự động hoá",
+"ex": "Automation has replaced many factory jobs."
+},
+{
+"w": "artificial",
+"pos": "adj",
+"vi": "nhân tạo",
+"ex": "Artificial intelligence is changing how we work."
+},
+{
+"w": "digital",
+"pos": "adj",
+"vi": "kỹ thuật số",
+"ex": "Digital skills are essential for modern workers."
+},
+{
+"w": "device",
+"pos": "n",
+"vi": "thiết bị",
+"ex": "Almost every teenager owns a mobile device."
+},
+{
+"w": "breakthrough",
+"pos": "n",
+"vi": "bước đột phá",
+"ex": "Scientists announced a major breakthrough in battery design."
+},
+{
+"w": "obsolete",
+"pos": "adj",
+"vi": "lỗi thời",
+"ex": "Typewriters became obsolete when computers appeared."
+},
+{
+"w": "surveillance",
+"pos": "n",
+"vi": "sự giám sát",
+"ex": "Public surveillance cameras raise privacy concerns."
+},
+{
+"w": "virtual",
+"pos": "adj",
+"vi": "ảo, trên mạng",
+"ex": "Virtual meetings save time and travel costs."
+},
+{
+"w": "software",
+"pos": "n",
+"vi": "phần mềm",
+"ex": "The company develops educational software for children."
+}
+]
+},
+{
+"id": "health",
+"emoji": "🩺",
+"name": "Sức khoẻ",
+"words": [
+{
+"w": "nutrition",
+"pos": "n",
+"vi": "dinh dưỡng",
+"ex": "Good nutrition is vital for growing children."
+},
+{
+"w": "obesity",
+"pos": "n",
+"vi": "béo phì",
+"ex": "Obesity increases the risk of heart disease."
+},
+{
+"w": "sedentary",
+"pos": "adj",
+"vi": "ít vận động",
+"ex": "A sedentary lifestyle can harm your health."
+},
+{
+"w": "chronic",
+"pos": "adj",
+"vi": "mãn tính",
+"ex": "Chronic illnesses require long-term treatment."
+},
+{
+"w": "diagnosis",
+"pos": "n",
+"vi": "chẩn đoán",
+"ex": "An early diagnosis can save lives."
+},
+{
+"w": "epidemic",
+"pos": "n",
+"vi": "dịch bệnh",
+"ex": "The epidemic spread quickly across the region."
+},
+{
+"w": "immune",
+"pos": "adj",
+"vi": "miễn dịch",
+"ex": "Vaccines help the body become immune to disease."
+},
+{
+"w": "remedy",
+"pos": "n",
+"vi": "phương thuốc, cách chữa",
+"ex": "Honey and lemon is a popular remedy for a sore throat."
+},
+{
+"w": "wellbeing",
+"pos": "n",
+"vi": "sức khoẻ và hạnh phúc",
+"ex": "Regular exercise improves mental wellbeing."
+},
+{
+"w": "prescription",
+"pos": "n",
+"vi": "đơn thuốc",
+"ex": "You need a prescription to buy this medicine."
+}
+]
+},
+{
+"id": "work",
+"emoji": "💼",
+"name": "Công việc",
+"words": [
+{
+"w": "employee",
+"pos": "n",
+"vi": "nhân viên",
+"ex": "Each employee receives training in the first month."
+},
+{
+"w": "recruit",
+"pos": "v",
+"vi": "tuyển dụng",
+"ex": "The firm plans to recruit fifty new graduates."
+},
+{
+"w": "salary",
+"pos": "n",
+"vi": "tiền lương",
+"ex": "A higher salary does not always bring happiness."
+},
+{
+"w": "promotion",
+"pos": "n",
+"vi": "sự thăng chức",
+"ex": "She worked hard and earned a promotion."
+},
+{
+"w": "unemployment",
+"pos": "n",
+"vi": "tình trạng thất nghiệp",
+"ex": "Youth unemployment remains a major concern."
+},
+{
+"w": "workload",
+"pos": "n",
+"vi": "khối lượng công việc",
+"ex": "A heavy workload can lead to stress."
+},
+{
+"w": "colleague",
+"pos": "n",
+"vi": "đồng nghiệp",
+"ex": "My colleague helped me finish the report."
+},
+{
+"w": "resign",
+"pos": "v",
+"vi": "từ chức, xin nghỉ việc",
+"ex": "He decided to resign and start his own business."
+},
+{
+"w": "flexible",
+"pos": "adj",
+"vi": "linh hoạt",
+"ex": "Many parents prefer flexible working hours."
+},
+{
+"w": "qualification",
+"pos": "n",
+"vi": "bằng cấp, trình độ",
+"ex": "A teaching qualification is required for this post."
+}
+]
+},
+{
+"id": "society",
+"emoji": "🏛️",
+"name": "Xã hội & Chính phủ",
+"words": [
+{
+"w": "legislation",
+"pos": "n",
+"vi": "pháp luật, các đạo luật",
+"ex": "New legislation will protect workers’ rights."
+},
+{
+"w": "poverty",
+"pos": "n",
+"vi": "sự nghèo đói",
+"ex": "Education can help people escape poverty."
+},
+{
+"w": "inequality",
+"pos": "n",
+"vi": "sự bất bình đẳng",
+"ex": "Income inequality has grown in recent decades."
+},
+{
+"w": "welfare",
+"pos": "n",
+"vi": "phúc lợi",
+"ex": "The state provides welfare for the unemployed."
+},
+{
+"w": "regulate",
+"pos": "v",
+"vi": "điều tiết, quản lý",
+"ex": "Governments should regulate the sale of tobacco."
+},
+{
+"w": "urban",
+"pos": "adj",
+"vi": "thuộc đô thị",
+"ex": "Urban areas are becoming more crowded every year."
+},
+{
+"w": "rural",
+"pos": "adj",
+"vi": "thuộc nông thôn",
+"ex": "Rural schools often lack modern equipment."
+},
+{
+"w": "immigrant",
+"pos": "n",
+"vi": "người nhập cư",
+"ex": "Many immigrant families settled in the city."
+},
+{
+"w": "community",
+"pos": "n",
+"vi": "cộng đồng",
+"ex": "The community raised money for a new library."
+},
+{
+"w": "authority",
+"pos": "n",
+"vi": "chính quyền; thẩm quyền",
+"ex": "The local authority banned cars from the centre."
+}
+]
+},
+{
+"id": "media",
+"emoji": "📺",
+"name": "Truyền thông",
+"words": [
+{
+"w": "broadcast",
+"pos": "v",
+"vi": "phát sóng",
+"ex": "The match will be broadcast live on television."
+},
+{
+"w": "advertisement",
+"pos": "n",
+"vi": "quảng cáo",
+"ex": "The advertisement targets young consumers."
+},
+{
+"w": "censorship",
+"pos": "n",
+"vi": "sự kiểm duyệt",
+"ex": "Censorship limits freedom of expression."
+},
+{
+"w": "influence",
+"pos": "v",
+"vi": "ảnh hưởng đến",
+"ex": "Social media can influence what people buy."
+},
+{
+"w": "audience",
+"pos": "n",
+"vi": "khán giả, độc giả",
+"ex": "The programme attracts a large audience."
+},
+{
+"w": "headline",
+"pos": "n",
+"vi": "tiêu đề báo",
+"ex": "The headline caught everyone’s attention."
+},
+{
+"w": "publish",
+"pos": "v",
+"vi": "xuất bản, đăng tải",
+"ex": "The newspaper will publish the results tomorrow."
+},
+{
+"w": "journalist",
+"pos": "n",
+"vi": "nhà báo",
+"ex": "The journalist interviewed several witnesses."
+},
+{
+"w": "propaganda",
+"pos": "n",
+"vi": "sự tuyên truyền",
+"ex": "During the war, propaganda was used to boost morale."
+},
+{
+"w": "subscribe",
+"pos": "v",
+"vi": "đăng ký theo dõi",
+"ex": "Millions of people subscribe to this channel."
+}
+]
+},
+{
+"id": "travel",
+"emoji": "✈️",
+"name": "Du lịch",
+"words": [
+{
+"w": "destination",
+"pos": "n",
+"vi": "điểm đến",
+"ex": "Bali is a popular holiday destination."
+},
+{
+"w": "itinerary",
+"pos": "n",
+"vi": "lịch trình",
+"ex": "Our itinerary includes three days in Hanoi."
+},
+{
+"w": "accommodation",
+"pos": "n",
+"vi": "chỗ ở",
+"ex": "Accommodation is expensive during the festival."
+},
+{
+"w": "souvenir",
+"pos": "n",
+"vi": "quà lưu niệm",
+"ex": "I bought a small souvenir for my sister."
+},
+{
+"w": "heritage",
+"pos": "n",
+"vi": "di sản",
+"ex": "The old town is a World Heritage site."
+},
+{
+"w": "excursion",
+"pos": "n",
+"vi": "chuyến tham quan",
+"ex": "We went on an excursion to the mountains."
+},
+{
+"w": "sightseeing",
+"pos": "n",
+"vi": "việc ngắm cảnh",
+"ex": "We spent the morning sightseeing in the old quarter."
+},
+{
+"w": "passport",
+"pos": "n",
+"vi": "hộ chiếu",
+"ex": "Remember to renew your passport before the trip."
+},
+{
+"w": "budget",
+"pos": "n",
+"vi": "ngân sách",
+"ex": "Students often travel on a tight budget."
+},
+{
+"w": "commute",
+"pos": "v",
+"vi": "đi lại hằng ngày (đi làm)",
+"ex": "Many people commute to work by train."
+}
+]
+},
+{
+"id": "link",
+"emoji": "🔗",
+"name": "Từ nối & học thuật",
+"words": [
+{
+"w": "however",
+"pos": "adv",
+"vi": "tuy nhiên",
+"ex": "The plan is cheap; however, it takes a long time."
+},
+{
+"w": "moreover",
+"pos": "adv",
+"vi": "hơn nữa",
+"ex": "The course is free; moreover, it is available online."
+},
+{
+"w": "nevertheless",
+"pos": "adv",
+"vi": "tuy vậy, dù sao đi nữa",
+"ex": "It was raining. Nevertheless, the match went ahead."
+},
+{
+"w": "consequently",
+"pos": "adv",
+"vi": "do đó, vì vậy",
+"ex": "Prices rose; consequently, fewer people bought cars."
+},
+{
+"w": "whereas",
+"pos": "conj",
+"vi": "trong khi (đối lập)",
+"ex": "Some people prefer cities, whereas others like the countryside."
+},
+{
+"w": "furthermore",
+"pos": "adv",
+"vi": "hơn nữa, ngoài ra",
+"ex": "Furthermore, the project will create new jobs."
+},
+{
+"w": "therefore",
+"pos": "adv",
+"vi": "vì thế",
+"ex": "The roads are crowded; therefore, many people cycle."
+},
+{
+"w": "despite",
+"pos": "prep",
+"vi": "mặc dù",
+"ex": "Despite the cost, many families buy a second car."
+},
+{
+"w": "in addition",
+"pos": "phrase",
+"vi": "ngoài ra",
+"ex": "In addition, students receive free meals."
+},
+{
+"w": "as a result",
+"pos": "phrase",
+"vi": "kết quả là",
+"ex": "As a result, the company lost many customers."
+}
+]
+},
+{
+"id": "trend",
+"emoji": "📈",
+"name": "Mô tả xu hướng",
+"words": [
+{
+"w": "increase",
+"pos": "v",
+"vi": "tăng",
+"ex": "The number of visitors will increase next year."
+},
+{
+"w": "decrease",
+"pos": "v",
+"vi": "giảm",
+"ex": "Sales began to decrease after 2015."
+},
+{
+"w": "fluctuate",
+"pos": "v",
+"vi": "dao động",
+"ex": "Prices fluctuate throughout the year."
+},
+{
+"w": "plateau",
+"pos": "n",
+"vi": "giai đoạn đi ngang",
+"ex": "The figure reached a plateau at 20 percent."
+},
+{
+"w": "surge",
+"pos": "n",
+"vi": "sự tăng vọt",
+"ex": "There was a sudden surge in demand."
+},
+{
+"w": "plummet",
+"pos": "v",
+"vi": "giảm mạnh, tụt dốc",
+"ex": "Share prices can plummet within a few hours."
+},
+{
+"w": "steady",
+"pos": "adj",
+"vi": "ổn định, đều đặn",
+"ex": "The population showed a steady rise."
+},
+{
+"w": "sharply",
+"pos": "adv",
+"vi": "đột ngột, mạnh",
+"ex": "Unemployment fell sharply in 2010."
+},
+{
+"w": "gradually",
+"pos": "adv",
+"vi": "dần dần",
+"ex": "The temperature gradually increased over the decade."
+},
+{
+"w": "peak",
+"pos": "n",
+"vi": "đỉnh điểm",
+"ex": "Sales reached a peak in December."
+}
+]
+}
+]
+}

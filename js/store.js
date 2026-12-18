@@ -2,7 +2,7 @@
 const KEY = 'ielts-pop-v1';
 const DAY = 86400000;
 const DEF = () => ({ name: '', goal: 30, sound: true, xp: 0, streak: 0, lastDay: '', days: {},
-  vocab: {}, results: {}, drafts: {}, writing: {}, log: [], kinds: {}, time: {}, longest: 0, badges: {}, maxCombo: 0, reviewed: 0, instant: false, ai: { provider: 'none', key: '', model: '', base: '' } });
+  vocab: {}, results: {}, drafts: {}, writing: {}, log: [], vday: {}, vgoal: 10, lastDeck: '', kinds: {}, time: {}, longest: 0, badges: {}, maxCombo: 0, reviewed: 0, instant: false, ai: { provider: 'none', key: '', model: '', base: '' } });
 
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF(); }
@@ -45,7 +45,15 @@ export function saveWord(o) {
   if (!old) { addXp(5); logAct('word', { w: k }); } else save();
 }
 export function delWord(w) { delete S.vocab[w.toLowerCase()]; save(); }
-export const dueWords = () => vocabList().filter(v => v.due <= Date.now()).sort((a, b) => a.due - b.due);
+// ---- MochiMochi-style levels: 0 new .. 5 mastered; reviews come at the "golden time" ----
+export const LV_DELAY = [0, 4 * 3600e3, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+export const isLearned = v => !!(v.learned || v.seen > 0);
+export const learnedWords = () => vocabList().filter(isLearned);
+export const unlearnedWords = () => vocabList().filter(v => !isLearned(v));
+export const dueWords = () => learnedWords().filter(v => v.due <= Date.now()).sort((a, b) => a.due - b.due);
+export function setLevel(k, lvl, delayMs) { const v = S.vocab[k]; if (!v) return; v.box = Math.max(0, Math.min(5, lvl)); v.due = Date.now() + (delayMs ?? LV_DELAY[v.box]); v.seen = (v.seen || 0) + 1; v.learned = true; save(); }
+export function bumpV(kind, n = 1) { const d = S.vday[today()] = S.vday[today()] || { learn: 0, review: 0 }; d[kind] += n; save(); }
+export const vToday = () => S.vday[today()] || { learn: 0, review: 0 };
 export function grade(w, good) {
   const v = S.vocab[w]; if (!v) return;
   v.seen++; S.reviewed = (S.reviewed || 0) + 1;

@@ -30,7 +30,7 @@ document.addEventListener('xp', () => { head(); badgePop(); });
 const ROUTES = {
   '': home, reading: (a, b, c) => b ? test('reading', b, c) : listTests('reading'), listening: (a, b, c) => b ? test('listening', b, c) : listTests('listening'),
   writing: (a, b) => b ? (cleanup = renderWriting(main, b, DATA)) : listWriting(), speaking: (a, b) => b ? (cleanup = renderSpeaking(main, b, DATA)) : listSpeaking(),
-  vocab: (a, b) => renderVocab(main, b || ''), progress, settings
+  vocab: (a, b, c) => { cleanup = renderVocab(main, b || '', c, DATA); }, progress, settings
 };
 function route() {
   if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; } stopSay(); closeSheet();
@@ -101,7 +101,7 @@ function progress() {
   const kinds = Object.entries(state.kinds).filter(([, v]) => v.t > 0).map(([k, v]) => ({ k, acc: Math.round(v.r / v.t * 100), t: v.t })).sort((a, b) => a.acc - b.acc);
   const weak = kinds.find(x => x.t >= 5);
   const feed = L.filter(l => l.type !== 'word').slice(-10).reverse().map(l => {
-    const t = l.type === 'test' ? `${l.skill === 'listening' ? '🎧' : '📖'} ${esc(String(l.id).replace('#p', ' · Part '))} — <b>${l.score}/${l.total}</b>${l.band != null ? ' · Band ' + l.band : ''}` : l.type === 'writing' ? `✍️ Writing ${esc(l.id)} — ${l.words} từ` : l.type === 'speaking' ? `🎤 Speaking ${esc(l.id)} · ${esc(String(l.part || '').toUpperCase())}` : l.type === 'review' ? `🃏 Ôn ${l.n} thẻ từ` : `🎮 Game từ vựng — ${l.score}/${l.of}`;
+    const t = l.type === 'test' ? `${l.skill === 'listening' ? '🎧' : '📖'} ${esc(String(l.id).replace('#p', ' · Part '))} — <b>${l.score}/${l.total}</b>${l.band != null ? ' · Band ' + l.band : ''}` : l.type === 'writing' ? `✍️ Writing ${esc(l.id)} — ${l.words} từ` : l.type === 'speaking' ? `🎤 Speaking ${esc(l.id)} · ${esc(String(l.part || '').toUpperCase())}` : l.type === 'review' ? `🃏 Ôn tập ${l.n} từ (${l.ok ?? '?'} lên cấp)` : l.type === 'vlearn' ? `⭐ Học ${l.n} từ mới` : `🎮 Game từ vựng — ${l.score}/${l.of}`;
     return `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:2px dotted var(--line)"><span>${t}</span><span class="small muted">${ago(l.t)}</span></div>`; }).join('');
   const mastered = vocabList().filter(v => v.box >= 4).length, cs = currentStreak();
   main.innerHTML = `<h1>🏆 Tiến độ của bạn</h1>
@@ -123,6 +123,7 @@ function settings() {
   main.innerHTML = `<h1>⚙️ Cài đặt</h1>
   <div class="card"><label class="f">Tên của bạn<input id="nm" value="${esc(state.name)}" placeholder="Twinkle sẽ gọi bạn là…"></label>
     <label class="f">Mục tiêu XP mỗi ngày<select id="goal">${[15, 30, 60, 100].map(g => `<option ${g === state.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+    <label class="f">Mục tiêu từ vựng mới mỗi ngày<select id="vgoal">${[5, 10, 15, 20].map(g => `<option ${g === (state.vgoal || 10) ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
     <label class="check"><input type="checkbox" id="snd" ${state.sound ? 'checked' : ''}><span>Âm thanh hiệu ứng</span></label></div>
   <div class="card tint-lav"><h3>🤖 AI (tuỳ chọn)</h3><p class="small">Không bắt buộc. Có key miễn phí thì app chấm Writing/Speaking, giải thích sâu và dịch tốt hơn. Key chỉ lưu trên thiết bị này và gửi thẳng tới nhà cung cấp bạn chọn.</p>
     <label class="f">Nhà cung cấp<select id="prov"><option value="none">Không dùng AI</option>${Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}" ${a.provider === k ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label>
@@ -134,8 +135,8 @@ function settings() {
     <div class="row"><button class="btn sm sky" id="exp">Xuất sao lưu</button><label class="btn sm ghost" style="cursor:pointer">Nhập sao lưu<input type="file" id="imp" accept="application/json" class="hide"></label><button class="btn sm ghost" id="rst">Xoá tất cả</button></div></div>
   <div class="card tint-mint"><h3>📲 Cài lên iPad / iPhone</h3><p class="small">Mở trang bằng <b>Safari</b> → nút <b>Chia sẻ</b> → <b>Thêm vào Màn hình chính</b>. App sẽ chạy toàn màn hình như app thật và dùng offline được. Ghi âm Speaking cần mở qua địa chỉ <b>https://</b>.</p></div>
   <div class="card"><h3>ℹ️ Nguồn đề & bản quyền</h3><p class="small">Đề luyện tập lấy từ: ${[DATA.credits, ...(DATA.credits_more || [])].map(c => `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source)}</a> (giấy phép ${esc(c.license)}) — ${esc(c.note)}`).join('<br>')}<br>App không liên kết với British Council, IDP hay Cambridge. Giải thích dịch sang tiếng Việt dùng dịch máy nên có thể chưa chuẩn.</p></div>`;
-  const upd = () => { state.name = $('#nm').value.trim(); state.goal = +$('#goal').value; state.sound = $('#snd').checked; a.provider = $('#prov').value; a.key = $('#key').value.trim(); a.model = $('#mdl').value.trim(); a.base = $('#base').value.trim(); save(); };
-  $$('#nm,#goal,#snd,#key,#mdl,#base').forEach(x => x.onchange = upd);
+  const upd = () => { state.name = $('#nm').value.trim(); state.goal = +$('#goal').value; state.vgoal = +$('#vgoal').value; state.sound = $('#snd').checked; a.provider = $('#prov').value; a.key = $('#key').value.trim(); a.model = $('#mdl').value.trim(); a.base = $('#base').value.trim(); save(); };
+  $$('#nm,#goal,#vgoal,#snd,#key,#mdl,#base').forEach(x => x.onchange = upd);
   $('#prov').onchange = () => { upd(); settings(); };
   $('#tst').onclick = async () => { upd(); $('#tstOut').textContent = '⏳ Đang thử…'; try { const r = await ask('Reply with the single word: OK'); $('#tstOut').textContent = '✅ Kết nối được! AI trả lời: ' + r.slice(0, 40); } catch (e) { $('#tstOut').textContent = '❌ ' + e.message + (/Failed to fetch|abort/i.test(e.message) ? ' (kiểm tra mạng / key / CORS)' : ''); } };
   $('#exp').onclick = () => { const s = JSON.parse(exportData()); s.ai.key = ''; const u = URL.createObjectURL(new Blob([JSON.stringify(s)], { type: 'application/json' })); const l = document.createElement('a'); l.href = u; l.download = 'ielts-pop-backup.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 3000); toast('Đã xuất (không kèm API key) 💾'); };
@@ -144,7 +145,7 @@ function settings() {
 }
 
 async function boot() {
-  try { DATA = await (await fetch('data/tests.json')).json(); }
+  try { DATA = await (await fetch('data/tests.json')).json(); try { DATA.decks = (await (await fetch('data/vocab.json')).json()).decks; } catch (e) { DATA.decks = []; } }
   catch (e) { main.innerHTML = '<div class="card">😿 Không tải được dữ liệu đề. Hãy mở app qua máy chủ web (không mở trực tiếp file).</div>'; return; }
   window.__app = { DATA };
   route(); badgePop();
